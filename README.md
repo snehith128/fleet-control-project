@@ -17,8 +17,7 @@ all from a normal web app, over the public internet.
 ## Why I built this
 
 I came across [Open-TeleVision](https://github.com/OpenTeleVision/TeleVision) and thought it was
-genuinely one of the coolest things I'd seen — controlling a robot's hands and seeing through its
-eyes in VR, with real active stereo vision. I wanted to understand how it actually worked by
+very very cool. I wanted to understand how it actually worked by
 building on it, and I had a question I was curious about: most VR teleoperation research is
 **single-operator, single-robot, same-LAN** — one person, one robot, one Python process, all on
 the same network. What would it take to turn that into something closer to a **web app you could
@@ -28,17 +27,12 @@ operators, auth and robot-locking, robots dialing out from behind home/cellular 
 Part of why this shape interested me is that I think VR-based remote control is useful for more
 than collecting imitation-learning data (its original purpose). As robots get widely deployed, a
 fleet will need a way for a human to **take over a robot in real time when it gets stuck out in
-the wild** — the same way [Waymo](https://waymo.com/) has remote operators who can assist a car
+the wild** — the same way Waymo has remote operators who can assist a car
 that's confused. That kind of emergency-takeover / safety use case wants exactly this
 architecture: many always-on robots dialing out from the field, an operator who can claim one and
 drop into an immersive view to sort it out, then release it. So building it as a fleet web app
 rather than a single-robot research script felt like the genuinely useful direction to push.
 
-So this project is really a **learning exercise**: a way to get my hands on the fundamentals of
-distributed real-time systems — WebRTC mechanics, SFU fan-out, pub/sub semantics, leases/locking,
-backpressure, client-side prediction — by trying to extend a piece of research I admired into that
-shape, and seeing how far I could get. The robotics core comes from their work; the parts I added
-are the things I was curious whether I could pull off (below).
 
 ## What was accomplished
 
@@ -69,9 +63,7 @@ The upstream control path and the downstream video path both work end-to-end:
 This project is **inspired by and builds directly on [Open-TeleVision](https://github.com/OpenTeleVision/TeleVision)**
 (Cheng, Li, Yang, Yang, Wang — *"Open-TeleVision: Teleoperation with Immersive Active Visual
 Feedback"*). Their work is the foundation this started from, and a large part of the **robotics
-core is theirs, not mine** — I'm hugely grateful for it being open. Below is an honest split of
-what I reused versus what I tried adding, because I think that distinction matters and I don't
-want to claim more than I did.
+core is theirs, not mine** 
 
 **Reused / adapted from Open-TeleVision (and the libraries it builds on):**
 - The **retargeting approach and math** — the WebXR Y-up → robot Z-up change-of-basis (my matrix
@@ -100,22 +92,17 @@ want to claim more than I did.
   retargeting are implemented and working, the fleet/session plane is scaffolded — see the
   architecture doc.)
 - **Adding real 7-DoF arm inverse kinematics (Pinocchio DLS).** Open-TeleVision's sim floats the
-  bare hands and teleports them to the wrist pose, which is perfect for their research focus. I
+  bare hands and teleports them to the wrist pose. I
   was curious what it'd take to drive actual arm joints to follow the wrist (and let the IK choose
-  the elbow), closer to how it'd work on real hardware, so I gave it a go.
+  the elbow) and what kind of motions that would produce.
 - **The web/VR debugging along the way** — e.g. tracking down the WebXR `VideoTexture` "black
   world" bug (immersive sessions suspend `requestVideoFrameCallback`), and instrumenting
   end-to-end latency across the two-process agent to see where the time actually goes.
 
-If you want to see the original active-stereo-vision + imitation-learning research that makes the
-robotics side possible — the genuinely hard and novel part — go read their paper and repo. It's
-excellent, and this wouldn't exist without it.
+NOTE: MQTT and SSE stuff is currently a work in progress. 
+
 
 ---
-
-## Repo layout
-
-This folder is **not** a git repo; each subfolder is its own repo.
 
 ```
 fleet-teleop/
